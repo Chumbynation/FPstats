@@ -8,47 +8,111 @@
 </head>
 <body>
   <div id="app">
-    <div id="sidebar">
-      <img id="logoImage" src="Logo.jpeg" alt="FPstats Logo">
-      <button class="event-button blue">Ball Won</button>
-      <button class="event-button red">Ball Lost</button>
-      <button class="event-button orange">Chance</button>
-      <button class="event-button green">Goal</button>
+    <aside id="sidebar">
+      <img id="logoImage" src="Logo.webp" alt="FPstats Logo">
+      <h2>Record event</h2>
+      <button class="event-button blue" data-event="blue" aria-pressed="false">Ball Won</button>
+      <button class="event-button red" data-event="red" aria-pressed="false">Ball Lost</button>
+      <button class="event-button green" data-event="green" aria-pressed="false">Goal</button>
+      <button class="event-button purple" data-event="purple" aria-pressed="false">Goal Conceded</button>
+      <button class="event-button orange" data-event="orange" aria-pressed="false">Chance</button>
+      <button class="event-button pink" data-event="pink" aria-pressed="false">Chance Conceded</button>
+      <button class="event-button yellow" data-event="yellow" aria-pressed="false">Free Kick For</button>
+      <button class="event-button violet" data-event="violet" aria-pressed="false">Free Kick Against</button>
       <div id="buttonContainer">
-        <button id="undoButton">Undo</button>
-        <button id="clearButton">Clear Pitch</button>
+        <button id="undoButton" disabled>Undo</button>
+        <button id="clearButton" disabled>Clear Events</button>
       </div>
+      <h2>View</h2>
       <div id="halfToggle">
-        <button id="fullGameButton">Full Game</button>
-        <button id="firstHalfButton">First Half</button>
-        <button id="secondHalfButton">Second Half</button>
+        <button id="fullGameButton" data-half="all" aria-pressed="true">Full Game</button>
+        <button id="firstHalfButton" data-half="1" aria-pressed="false">First Half</button>
+        <button id="secondHalfButton" data-half="2" aria-pressed="false">Second Half</button>
       </div>
       <div id="filters">
-        <h3>Filters</h3>
+        <h2>Filters</h2>
+        <p class="hint">None selected = all events</p>
         <label><input type="checkbox" class="filter-checkbox" data-filter="blue"> Ball Won</label>
         <label><input type="checkbox" class="filter-checkbox" data-filter="red"> Ball Lost</label>
-        <label><input type="checkbox" class="filter-checkbox" data-filter="orange"> Chance</label>
         <label><input type="checkbox" class="filter-checkbox" data-filter="green"> Goal</label>
+        <label><input type="checkbox" class="filter-checkbox" data-filter="purple"> Goal Conceded</label>
+        <label><input type="checkbox" class="filter-checkbox" data-filter="orange"> Chance</label>
+        <label><input type="checkbox" class="filter-checkbox" data-filter="pink"> Chance Conceded</label>
+        <label><input type="checkbox" class="filter-checkbox" data-filter="yellow"> Free Kick For</label>
+        <label><input type="checkbox" class="filter-checkbox" data-filter="violet"> Free Kick Against</label>
+        <label><input type="checkbox" class="filter-checkbox" data-filter="corner-for"> Corner For</label>
+        <label><input type="checkbox" class="filter-checkbox" data-filter="corner-against"> Corner Against</label>
       </div>
-    </div>
-    <div id="pitchArea">
+    </aside>
+    <main id="pitchArea">
+      <section class="match-bar" aria-label="Match timer">
+        <div class="clock-block"><span id="matchHalf">First Half</span><output id="clock">00:00</output><span id="timerStatus">Ready</span></div>
+        <div class="clock-controls">
+          <div class="control-row">
+            <button id="startPause" class="primary">Start</button>
+            <button id="resetTimer">Reset Timer</button>
+            <button id="nextHalf">Second Half</button>
+            <button id="endGame" class="end-game">End Game</button>
+            <button id="newMatch">New Match</button>
+          </div>
+          <label class="duration-label">Half length <input id="halfLength" type="number" min="1" max="90" value="45" step="1"> min</label>
+        </div>
+      </section>
+      <section class="stats" aria-label="Set piece counters">
+        <div class="stat"><span><i class="swatch yellow"></i> Free Kick For</span><output id="count-yellow">0</output></div>
+        <div class="stat"><span><i class="swatch violet"></i> Free Kick Against</span><output id="count-violet">0</output></div>
+        <div class="stat"><span>Corner For</span><div class="count-row"><output id="count-corner-for">0</output><button data-corner="corner-for" aria-label="Record corner for">+1</button></div></div>
+        <div class="stat"><span>Corner Against</span><div class="count-row"><output id="count-corner-against">0</output><button data-corner="corner-against" aria-label="Record corner against">+1</button></div></div>
+      </section>
+      <div class="pitch-heading"><span id="selectionStatus" role="status">Select an event, then click or drag on the pitch.</span><span id="viewStatus">Full Game</span></div>
       <div id="pitch">
-        <div class="vertical-line" style="left: 33.33%;"></div>
-        <div class="vertical-line" style="left: 66.66%;"></div>
-        <div class="label" style="top: 10px; left: 16.66%;">D3</div>
-        <div class="label" style="top: 10px; left: 50%;">M3</div>
-        <div class="label" style="top: 10px; left: 83.33%;">F3</div>
-        <img id="pitchImage" src="football_pitch.jpeg" alt="Football Pitch">
+        <img id="pitchImage" src="football_pitch.webp" alt="Football Pitch" draggable="false">
+        <div class="vertical-line" style="left:33.33%"></div>
+        <div class="vertical-line" style="left:66.66%"></div>
+        <div class="label" style="left:16.66%">D3</div>
+        <div class="label" style="left:50%">M3</div>
+        <div class="label" style="left:83.33%">F3</div>
+        <svg id="eventLayer" aria-label="Plotted match events"></svg>
       </div>
-    </div>
+      <section class="log-panel">
+        <div class="log-heading"><h2>Match Events</h2><span id="eventCount">0 events</span></div>
+        <div class="log-scroll">
+          <table><thead><tr><th>Time</th><th>Half</th><th>Event</th><th>Zone</th></tr></thead><tbody id="eventLog"></tbody></table>
+          <p id="emptyLog">No events recorded.</p>
+        </div>
+      </section>
+      <section class="report-panel" aria-label="Save and email match report">
+        <h2>Save &amp; Email Match Report</h2>
+        <form id="reportForm">
+          <label for="reportName">Report name</label>
+          <input id="reportName" type="text" maxlength="100" placeholder="e.g. Eagles vs United – Round 1">
+          <label for="reportEmail">Recipient email (optional)</label>
+          <div class="report-controls">
+            <input id="reportEmail" type="email" placeholder="name@example.com" autocomplete="email">
+            <button type="button" id="savePDF" class="primary">Save PDF</button>
+            <button type="button" id="saveReport">Save CSV</button>
+            <button type="submit" id="emailReport" class="primary">Email Report</button>
+          </div>
+        </form>
+        <p class="hint">Save a named PDF with the full match overview, statistics, event log and separate filtered pitch-and-log sections for each event type. Email Report downloads the PDF and opens an email draft; attach the downloaded PDF before sending.</p>
+        <p id="reportStatus" role="status"></p>
+        <div class="saved-panel">
+          <h2>Saved Reports</h2>
+          <p class="hint">Stored in this browser. Download a copy to keep outside the app.</p>
+          <ul id="savedReports"></ul>
+          <p id="savedEmpty" class="hint">No saved reports yet.</p>
+        </div>
+      </section>
+    </main>
   </div>
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <h2 id="confirmTitle">Confirm action</h2>
+    <p id="confirmMessage"></p>
+    <div class="confirm-controls">
+      <button type="button" id="cancelAction">Cancel</button>
+      <button type="button" id="confirmAction" class="primary">Confirm</button>
+    </div>
+  </dialog>
   <script src="app.js"></script>
 </body>
 </html>
-
-
-
-
-
-
-
